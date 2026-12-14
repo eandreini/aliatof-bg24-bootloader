@@ -1,0 +1,24 @@
+project_name: bg24-storage
+label: ALIATOF BG24 single-slot bootloader
+description: Gecko Bootloader for the ALIATOF bench prototype with one internal GBL staging slot.
+quality: experimental
+sdk: {id: simplicity_sdk, version: 2025.6.3}
+component:
+- {id: MGM240SA22VNA}
+- {id: bootloader_core}
+- {id: bootloader_crc}
+- {id: bootloader_aes_sha_ecdsa}
+- {id: bootloader_internal_storage}
+- {id: bootloader_storage_slots}
+- {id: bootloader_image_parser}
+- {id: bootloader_common_storage_single}
+- {id: bootloader_token_management}
+- {id: bootloader_debug}
+configuration:
+- {name: SLOT0_ENABLE, value: 1}
+- {name: SLOT0_START, value: 0x080e0000}
+- {name: SLOT0_SIZE, value: 0x80000}
+- {name: BOOTLOADER_ENFORCE_SIGNED_UPGRADE, value: 1}
+- {name: USE_CUSTOM_APP_SIZE, value: 1}
+- {name: CUSTOM_BTL_APP_SPACE_SIZE, value: 0xBA000}
+- {name: BOOTLOADER_MSC_DMA_WRITE, value: 0}

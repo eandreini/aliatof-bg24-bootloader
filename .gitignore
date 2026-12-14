@@ -1,0 +1,22 @@
+.DS_Store
+.cproject
+.project
+.projectlinkstore
+.pdm/
+.settings/
+autogen/
+build/
+build-*/
+artifact/
+simplicity_sdk_*/
+GNU ARM*/
+*.bin
+*.der
+*.elf
+*.gbl
+*.hex
+*.key
+*.map
+*.out
+*.pem
+*.s37
