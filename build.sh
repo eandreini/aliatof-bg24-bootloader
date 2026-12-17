@@ -10,14 +10,14 @@ studio=${SILABS_STUDIO_ROOT:-"/Applications/Simplicity Studio.app/Contents/Eclip
 slc=${SLC_CLI:-"$HOME/.silabs/slt/installs/archive/slc-cli-v6.0.23/slc_cli/slc"}
 gcc=${SILABS_GCC_ROOT:-"$studio/toolchains/gnu_arm/12.2.rel1_2023.7"}
 commander=${SILABS_COMMANDER:-"$studio/adapter_packs/commander/Commander.app/Contents/MacOS/commander"}
-key=${BG24_SIGNING_KEY:?Set BG24_SIGNING_KEY to an existing P-256 private key}
 openssl=${OPENSSL_BIN:-openssl}
 
 "$slc" --ignore-slt generate -p "$project/bg24-storage.slcp" -s "$sdk" -d "$output" -np -nocp -o makefile --replace-config
 
-# Pin the prototype key in the bootloader, leaving SE and manufacturing tokens alone.
-"$openssl" ec -in "$key" -pubout -conv_form uncompressed -outform DER -out "$output/bg24-public.der"
-python3 - "$output" <<'PY'
+# Provision a prototype verification key only when requested for signed GBLs.
+if [[ -n ${BG24_SIGNING_KEY:-} ]]; then
+  "$openssl" ec -in "$BG24_SIGNING_KEY" -pubout -conv_form uncompressed -outform DER -out "$output/bg24-public.der"
+  python3 - "$output" <<'PY'
 from pathlib import Path
 import sys
 out = Path(sys.argv[1])
@@ -46,6 +46,7 @@ LD_FLAGS += -Wl,--wrap=btl_getSignedBootloaderKeyXPtr,--wrap=btl_getSignedBootlo
 text = text.replace(include + flags, include).replace(include, include + flags)
 makefile.write_text(text)
 PY
+fi
 make -C "$output" -f bg24-storage.Makefile -j4 "ARM_GCC_DIR=$gcc" release
 "$commander" convert "$output/build/release/bg24-storage.out" -o "$output/bg24-storage.s37"
 "$commander" convert "$output/bg24-storage.s37" --crc -o "$output/bg24-storage-crc.s37"
